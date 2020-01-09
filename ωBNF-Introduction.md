@@ -22,7 +22,7 @@ term    -> term:op="^"
          ^ named quant*;
 quant   -> op=/{[?*+]}
          | "{" min=INT? "," max=INT? "}"
-         | op=/{<:|:>?} lbang="!"? named rbang="!"?;
+         | op=/{<:|:>?} leading=","? delim=named trailing=","?;
 named   -> (IDENT op="=")? atom;
 atom    -> IDENT | STR | RE | "(" term ")" | "(" ")";
 
