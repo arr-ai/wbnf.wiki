@@ -242,8 +242,11 @@ Repetition quantifiers match repeated sequences:
    string or A, AA, AAA, ...
 3. `a+` matches one or more repetitions of `a`. E.g., `"A"+` matches A, AA, AAA,
    ...
-4. `"A"{m,n}` matches a sequence of between m and n A's, inclusive. E.g.,
+4. `a{m,n}` matches a sequence of between _m_ and _n_ `a`s, inclusive. E.g.,
    `"AB"{2, 3}` matches AB, ABAB and ABABAB.
+    - `a{m,}` matches at least _m_ `a`s.
+    - `a{,n}` matches at most _n_ `a`s.
+    - `a{n}` matches at exactly _n_ `a`s.
 
 All repeat quantifiers are greedy, consuming as much input as they can.
 
@@ -264,9 +267,10 @@ one.
         - `a<:b` triggers left-to-right precedence. `/{\d}:>"**"` will match
           `x**y**z` and output `(x**(y**z))`.
 2. The following variants of `a:b` support limitations on run-length:
-    - `a:{n}b` requires the sequence to have exactly _n_ occurrences of `a`.
-    - `a:{m,n}b` requires the sequence to have at least _m_ and at most _n_
-      occurrences of `a`. _m_ and _n_ must both be greater than zero. If
+    - `a:{n}b` matches exactly _n_ occurrences of `a`.
+    - `a:{m,n}b` matches at least _m_ and at most _n_ occurrences of `a`.
+    - `a:{m,}b` matches at least _m_ occurrences of `a`
+    -  _m_ and _n_ must be greater than zero.
 2. The following variants of `a:b` are defined to allow leading and/or
    trailing delimiters:
     - `a:,b` allows the sequence to start with `b`.
@@ -278,10 +282,11 @@ one.
       repeated.
     - One practical use is optional trailing commas, e.g.: `params ->
       expr:",",`, or optional leading +/-: `add -> mul:,/{[-+]}`
-    - Precedence adjustments and the above optionality modifiers are orthogonal
-      and can be applied interchangeably, e.g.: `"A":>,"*"` will match `A*A*A`
-      and will output `(A*A)*A`. It will also match `*A*A*A` and will output
-      `(((∅*A)*A)*A)` (`∅` denotes a missing value).
+3. Precedence adjustments, run-length limitations and optionality modifiers are
+   orthogonal and may be applied in any combination, e.g.: `"A":{1,3}>,"*"` will
+   match `A` and `A*A`. It will also match `A*A*A` and will output `(A*A)*A`.
+   It will even match `*A*A*A` and will output `(((∅*A)*A)*A)` (`∅` denotes a
+   missing value).
 
 All delimited quantifiers are greedy, consuming as much input as they can.
 
