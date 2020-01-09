@@ -28,7 +28,8 @@ term    -> (term
              named  -> (REF op="=")? atom;
              minmax -> "{" ((min=INT? "," max=INT?) ~ "," | exact=INT) "}";
              delim  -> op=/{<:|:>?}
-                       ("{" (min=INT "," max=INT? | exact=INT) "}")?  // TODO: minmax delim
+                       // TODO: minmax delim
+                       ("{" (min=INT "," max=INT? | exact=INT) "}")?
                        allow_leading=","?
                        sep=named
                        allow_trailing=","?;
