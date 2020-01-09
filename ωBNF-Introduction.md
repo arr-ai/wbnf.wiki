@@ -305,10 +305,12 @@ All delimited quantifiers are greedy, consuming as much input as they can.
 
 ```text
 IDENT   -> /{[A-Za-z_\.]\w*};
+REF     -> IDENT ~ /{\.\w*};  // TODO (Currently, IDENT is used instead of REF.)
 STR     -> /{"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*'|‵(?:‵‵|[^‵]*)‵};
 INT     -> /{\d+};
 RE      -> /{/{((?:\\.|[^\\\}])*)\}};
 COMMENT -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
+EOF     -> /{\Z};
 ```
 
 There is no formal distinction between terminals and non-terminals. They're just
