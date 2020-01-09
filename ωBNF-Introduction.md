@@ -47,7 +47,7 @@ COMMENT -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
 EOF     -> /{\Z};
 
 // Special
-.wrapRE -> /{\s*(())};  // TODO: double-parens for the substitution site
+.wrapRE   -> /{\s*(())};  // TODO: double-parens for the substitution site
 .wrapTERM -> COMMENT (());  // TODO: term wrapping; comments anywhere
 ```
 
