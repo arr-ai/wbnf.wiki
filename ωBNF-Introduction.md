@@ -111,9 +111,10 @@ term    -> (term
          ^ term ("~" term)  // TODO: difference
          ^ named (op=/{[?*+]} | minmax | delim)* [
              named  -> (REF op="=")? atom;
-             minmax -> "{" min=INT? "," max=INT? "}";
+             minmax -> "{" ((min=INT? "," max=INT?) ~ "," | exact=INT) "}";
              delim  -> op=/{<:|:>?}
-                       ("+" | minmax)?  // TODO: 
+                       // TODO: minmax delim
+                       ("{" (min=INT "," max=INT? | exact=INT) "}")?
                        allow_leading=","?
                        sep=named
                        allow_trailing=","?;
@@ -159,6 +160,8 @@ unary: -> "-"? unary
 
 And ultimately the conventional form is still available in ωBNF.
 
+#### Scoped subgrammar: `a -> b [ b -> c a; ];`
+
 Additionally, each layer of a stack may have a subgrammar associated with it.
 This is a scoping construct. Only the parent layer and the subgrammar itself
 may refer to productions within the subgrammar. The subgrammar may refer to
@@ -193,23 +196,16 @@ expression `aa? ~ aa` won't match `aa` and would thus fail if the longest
 `a` match was used to match `b`. But it does match, because the prefix `a`
 satisfies the definition. It matches `a` and doesn't match `b`.
 
-#### Named term: `<foo>a`
+#### Named term: `foo=a`
 
 A named term has no semantic significance. It used to label certain terms for
 easier reference in code that consumes parser output. The details of how named
 terms work are outside the scope of this document.
 
-### Atoms and quantifiers
+### Atoms
 
 ```text
-         ^ named quant*;
-quant   -> op=/{[?*+]}
-         | "{" min=INT? "," max=INT? "}"
-         | op=/{<:|:>?} lbang="!"? named rbang="!"?;
-named   -> (IDENT op="=")? atom;
 atom    -> IDENT | STR | RE | "(" term ")" | "(" ")";
-
-
 ```
 
 #### Identifier: `foo`
@@ -222,9 +218,9 @@ A string matches an exact string, e.g. `"int"` or `"+"`. String syntax is
 fairly close to Go string syntax:
 
 ```go
-double qoutes: "abc"  // " must be escaped as \". Other escapes work as usual.
+double quotes: "abc"  // " must be escaped as \". Other escapes work as usual.
 single quotes: 'abc'  // ' must be escaped as \'. Other escapes work as usual.
-backquotes:    `abc`  // ` must be escaped as ``. Other escapes not supported.
+back-quotes:   `abc`  // ` must be escaped as ``. Other escapes not supported.
 ```
 
 #### Regular expression: `/{[0-9]+}`
@@ -238,6 +234,11 @@ expressions.
 A parenthesised expression is useful for grouping terms in a way that
 precedence doesn't naturally follow, e.g.: , e.g. `("A" | "B") "C"`. With
 parentheses, this matches AC and BC. Without them, it would match A and BC.
+
+#### Empty: `()`
+
+A parenthesised expression with nothing inside it matches the empty
+sequence.
 
 #### Optional: `annotation?`
 
