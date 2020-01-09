@@ -28,7 +28,7 @@ term    -> (term
              named  -> (REF op="=")? atom;
              minmax -> "{" min=INT? "," max=INT? "}";
              delim  -> op=/{<:|:>?}
-                       ("+" | minmax)?  // TODO: 
+                       ("+" | minmax)?  // TODO: minmax delimitation
                        allow_leading=","?
                        sep=named
                        allow_trailing=","?;
@@ -264,17 +264,17 @@ one.
         - `a<:b` triggers left-to-right precedence. `/{\d}:>"**"` will match
           `x**y**z` and output `(x**(y**z))`.
 2. The following variants of `a:b` are also defined:
-    - `a:!b` allows the sequence to optionally start with `b`.
-    - `a:b!` allows the sequence to optionally end with `b`.
-    - `a:!b!` allows the sequence to optionally start and/or end with `b`.
+    - `a:,b` allows the sequence to start with `b`.
+    - `a:b,` allows the sequence to end with `b`.
+    - `a:,b,` allows the sequence to start and/or end with `b`.
     - These variants exist primarily for completeness, so that every possible
       operation of two terms can be expressed without repeating either term. For
       instance, `a:b` can be written as `a(ba)*`, but this requires `a` to be
       repeated.
-    - One practical use is optional trailing commas, E.g.: `params ->
-      expr:","!`.
+    - One practical use is optional trailing commas, e.g.: `params ->
+      expr:",",`, or optional leading +/-: `add -> mul:,/{[-+]}`
     - Precedence adjustments and the above optionality modifiers are orthogonal
-      and can be applied interchangeably, e.g.: `"A":>!"*"` will match `A*A*A`
+      and can be applied interchangeably, e.g.: `"A":>,"*"` will match `A*A*A`
       and will output `(A*A)*A`. It will also match `*A*A*A` and will output
       `(((∅*A)*A)*A)` (`∅` denotes a missing value).
 
