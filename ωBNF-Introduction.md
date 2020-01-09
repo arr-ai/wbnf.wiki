@@ -5,7 +5,8 @@ most BNF syntaxes. The intent is to provide operators for all binary operators
 such that neither input term must be repeated.
 
 This document describes the grammar syntax as implemented by the package in this
-repository.
+repository, with the exception of some unimplemented elements, which are
+denoted `// TODO` in the grammar.
 
 ## Grammar
 
@@ -16,18 +17,25 @@ repository.
 grammar -> stmt+;
 stmt    -> COMMENT | prod;
 prod    -> IDENT "->" term+ ";";
-term    -> term:op="^"
+term    -> (term ("[" grammar "]")?):op="^"
          ^ term:op="|"
          ^ term+
-         ^ named quant*;
-quant   -> op=/{[?*+]}
-         | "{" min=INT? "," max=INT? "}"
-         | op=/{<:|:>?} leading=","? delim=named trailing=","?;
-named   -> (IDENT op="=")? atom;
-atom    -> IDENT | STR | RE | "(" term ")" | "(" ")";
+         ^ term:"&"  // TODO
+         ^ term ("~" term)  // TODO
+         ^ named (op=/{[?*+]} | minmax | delim)* [
+             named  -> (REF op="=")? atom;
+             minmax -> "{" min=INT? "," max=INT? "}";
+             delim  -> op=/{<:|:>?}
+                       minmax?  // TODO
+                       allow_leading=","?
+                       sep=named
+                       allow_trailing=","?;
+           ];
+atom    -> REF | STR | RE | "(" term ")" | "(" ")";
 
 // Terminals
 IDENT   -> /{[A-Za-z_\.]\w*};
+REF     -> IDENT ~ /{\.\w*};  // TODO (Mentions of REF, above, are currently IDENT instead.)
 STR     -> /{"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*'|‵(?:‵‵|[^‵]*)‵};
 INT     -> /{\d+};
 RE      -> /{/{((?:\\.|[^\\\}])*)\}};
@@ -35,6 +43,7 @@ COMMENT -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
 
 // Special
 .wrapRE -> /{\s*()\s*};
+.wrapTERM -> COMMENT ();  // TODO
 ```
 [source](https://github.com/arr-ai/arrai/blob/9d0aece4a9dcce5a96d130a03ee8d2239a71ea7f/grammar/bootstrap/grammar.go#L34-L56)
 
