@@ -154,7 +154,7 @@ This is a scoping construct. Only the parent layer and the subgrammar itself
 may refer to productions within the subgrammar. The subgrammar may refer to
 any production the parent can.
 
-Subgrammars may be arbitrarily nested.
+Subgrammars may nest arbitrarily deeply.
 
 #### One-of: `a | b | c`
 
@@ -169,6 +169,19 @@ sub-terms in order of appearance and resolves to the _first_ successful match.
 
 Adjacent terms will match sequentially. For instance `"A" "B" "C"` will match
 ABC while `"A" ("B" | "C")` will match AB and AC.
+
+##### Join: `a & b & c`
+
+Join matches the longest sequence that all of its terms match.
+
+##### Difference: `IDENT ~ keyword`
+
+The expression `a ~ b` matches the longest sequence that `a` matches but `b`
+doesn't. An important distinction is that it doesn't first find the longest
+match for `a` and then fail if `b` doesn't match it. For example, the
+expression `aa? ~ aa` won't match `aa` and would thus fail if the longest
+`a` match was used to match `b`. But it does match, because the prefix `a`
+satisfies the definition. It matches `a` and doesn't match `b`.
 
 #### Named term: `<foo>a`
 
