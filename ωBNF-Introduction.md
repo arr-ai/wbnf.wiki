@@ -22,8 +22,7 @@ denoted `// TODO: ...` in the grammar.
 ```text
 // Non-terminals
 file    -> grammar EOF;
-grammar -> stmt+;
-stmt    -> COMMENT | prod;
+grammar -> prod+;
 prod    -> IDENT "->" term+ ";";
 term    -> (term
             ("[" grammar "]")? // TODO: scoped subgrammar
@@ -66,29 +65,12 @@ read this grammar to begin with.
 ### grammar, stmt, comment
 
 ```text
-grammar -> stmt+;
-stmt    -> COMMENT | prod;
-COMMENT -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
+grammar -> prod+;
 ```
 
 A production defines a term that can be referred to from other parts of a
 grammar. There is no root production in a grammar. Any production can be used to
 parse some content.
-
-A comment can be either a single line comment:
-
-```c++
-// This is a comment.
-```
-
-or a delimited comment:
-
-```c++
-/* This comment flows onto
-   multiple lines. */
-```
-
-Delimited comments cannot be nested.
 
 ### prod: `a -> b c`
 
@@ -321,6 +303,23 @@ EOF     -> /{\Z};
 There is no formal distinction between terminals and non-terminals. They're just
 a bunch of recurring regexps with a convention of being written in all
 uppercase.
+
+#### Comment: `// This is a comment`
+
+A comment can be either a single line comment:
+
+```c++
+// This is a comment.
+```
+
+or a delimited comment:
+
+```c++
+/* This comment flows onto
+   multiple lines. */
+```
+
+Delimited comments may appear anywhere in a ωBNF grammar but cannot be nested.
 
 ### Pseudo-productions
 
