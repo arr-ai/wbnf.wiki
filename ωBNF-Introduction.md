@@ -14,6 +14,7 @@ denoted `// TODO: ...` in the grammar.
 
 ```text
 // Non-terminals
+file    -> grammar EOF;
 grammar -> stmt+;
 stmt    -> COMMENT | prod;
 prod    -> IDENT "->" term+ ";";
@@ -43,10 +44,11 @@ STR     -> /{"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*'|‵(?:‵‵|[^‵]*)‵};
 INT     -> /{\d+};
 RE      -> /{/{((?:\\.|[^\\\}])*)\}};
 COMMENT -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
+EOF     -> /{\Z};
 
 // Special
-.RE     -> /{\s*()\s*};
-.TERM   -> COMMENT ();  // TODO: term wrapping; comments anywhere
+.wrapRE -> /{\s*(())};  // TODO: double-parens for the substitution site
+.wrapTERM -> COMMENT (());  // TODO: term wrapping; comments anywhere
 ```
 
 Of course, it might help to understand the constructs in order to be able to
@@ -283,11 +285,11 @@ one.
       repeated.
     - One practical use is optional trailing commas, e.g.: `params ->
       expr:",",`, or optional leading +/-: `add -> mul:,/{[-+]}`
-3. Precedence adjustments, run-length limitations and optionality modifiers are
-   orthogonal and may be applied in any combination, e.g.: `"A":{1,3}>,"*"` will
-   match `A` and `A*A`. It will also match `A*A*A` and will output `(A*A)*A`.
-   It will even match `*A*A*A` and will output `(((∅*A)*A)*A)` (`∅` denotes a
-   missing value).
+3. Any combination of precedence adjustments, run-length limitations and
+   leading/trailing optionality may be applied in that order, e.g.:
+   `"A":>{1,3},"*"` will match `A` and `A*A`. It will also match `A*A*A` and
+   will output `(A*A)*A`. It will even match `*A*A*A` and will output
+   `(((∅*A)*A)*A)` (`∅` denotes a missing value).
 
 All delimited quantifiers are greedy, consuming as much input as they can.
 
@@ -305,22 +307,30 @@ There is no formal distinction between terminals and non-terminals. They're just
 a bunch of recurring regexps with a convention of being written in all
 uppercase.
 
-### Special production
+### Special productions
 
-The following isn't a real production. It's a way to globally alter the parser's
-behaviour.
+```
+.wrapRE -> /{\s*(())};  // TODO: double-parens for the substitution site
+.wrapTERM -> COMMENT (());  // TODO: term wrapping; comments anywhere
+```
+
+The following aren't real productions. They offer a way to invoke parser
+transforms defined in the host environment.
 
 #### .wrapRE
 
-```
-.wrapRE -> /{\s*()\s*};
-```
-
-`.wrapRE` is a special production. If it exists, it must hold a single regexp
-term with a `()` somewhere inside it. This will be used as a substiution for
+`.wrapRE` must hold a single regexp term with a `(())` somewhere inside it. This
+is used as a substitution point to wrap
 every other regexp that appears in the grammar. The sterotypical usage is as in
 the ωBNF grammar itself, where it is used to tweak all other regexps so that
 they skip all whitespace (outside strings and regexps, that is).
+
+#### .wrapTERM
+
+`.wrapTERM` is a production with `(())` somewhere inside it. This is used as a
+substitution point for every RE or STR terminal in the grammar. For example, if
+the production is `.wrapTERM -> COMMENT (())`, then every RE, term, will
+be replaced by (COMMENT term); likewise for every STR term.
 
 ## Samples
 
