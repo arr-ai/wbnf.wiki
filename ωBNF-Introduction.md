@@ -43,10 +43,10 @@ term    -> (term
                        allow_trailing=","?;
            ];
 atom    -> REF | STR | RE | "(" term ")" | "(" ")";
+ref     -> IDENT ~ /{\.\w*};  // TODO (Currently, IDENT is used instead of REF.)
 
 // Terminals
 IDENT   -> /{[A-Za-z_\.]\w*};
-REF     -> IDENT ~ /{\.\w*};  // TODO (Currently, IDENT is used instead of REF.)
 STR     -> /{"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*'|‵(?:‵‵|[^‵]*)‵};
 INT     -> /{\d+};
 RE      -> /{/{((?:\\.|[^\\\}])*)\}};
@@ -206,11 +206,17 @@ terms work are outside the scope of this document.
 
 ```text
 atom    -> IDENT | STR | RE | "(" term ")" | "(" ")";
+ref     -> IDENT ~ /{\.\w*};  // TODO (Currently, IDENT is used instead of REF.)
 ```
 
-#### Identifier: `foo`
+#### Identifier: `foo`, `.bar`
 
-An identifier such as `expr` matches the production it names.
+An identifier such as `expr` represents a production name.
+
+#### Ref: `foo`
+
+A ref refers to a production by name. It cannot start with `.`, since these names
+are reserved for pseudo-productions that cannot be referenced.
 
 #### String: `"struct"`
 
@@ -305,7 +311,6 @@ All delimited quantifiers are greedy, consuming as much input as they can.
 
 ```text
 IDENT   -> /{[A-Za-z_\.]\w*};
-REF     -> IDENT ~ /{\.\w*};  // TODO (Currently, IDENT is used instead of REF.)
 STR     -> /{"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*'|‵(?:‵‵|[^‵]*)‵};
 INT     -> /{\d+};
 RE      -> /{/{((?:\\.|[^\\\}])*)\}};
@@ -317,7 +322,7 @@ There is no formal distinction between terminals and non-terminals. They're just
 a bunch of recurring regexps with a convention of being written in all
 uppercase.
 
-### Special productions
+### Pseudo-productions
 
 ```
 .wrapRE -> /{\s*(())};  // TODO: double-parens for the substitution site
