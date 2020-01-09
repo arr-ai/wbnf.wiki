@@ -35,7 +35,7 @@ atom    -> REF | STR | RE | "(" term ")" | "(" ")";
 
 // Terminals
 IDENT   -> /{[A-Za-z_\.]\w*};
-REF     -> IDENT ~ /{\.\w*};  // TODO (Mentions of REF, above, are currently IDENT instead.)
+REF     -> IDENT ~ /{\.\w*};  // TODO (Currently, IDENT is used instead of REF.)
 STR     -> /{"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*'|‵(?:‵‵|[^‵]*)‵};
 INT     -> /{\d+};
 RE      -> /{/{((?:\\.|[^\\\}])*)\}};
