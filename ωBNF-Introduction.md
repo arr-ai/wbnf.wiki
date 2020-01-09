@@ -6,7 +6,7 @@ such that neither input term must be repeated.
 
 This document describes the grammar syntax as implemented by the package in this
 repository, with the exception of some unimplemented elements, which are
-denoted `// TODO` in the grammar.
+denoted `// TODO: ...` in the grammar.
 
 ## Grammar
 
@@ -17,16 +17,18 @@ denoted `// TODO` in the grammar.
 grammar -> stmt+;
 stmt    -> COMMENT | prod;
 prod    -> IDENT "->" term+ ";";
-term    -> (term ("[" grammar "]")?):op="^"
+term    -> (term
+            ("[" grammar "]")? // TODO: scoped subgrammar
+           ):op="^"
          ^ term:op="|"
          ^ term+
-         ^ term:"&"  // TODO
-         ^ term ("~" term)  // TODO
+         ^ term:"&"  // TODO: join
+         ^ term ("~" term)  // TODO: difference
          ^ named (op=/{[?*+]} | minmax | delim)* [
              named  -> (REF op="=")? atom;
              minmax -> "{" min=INT? "," max=INT? "}";
              delim  -> op=/{<:|:>?}
-                       minmax?  // TODO
+                       ("+" | minmax)?  // TODO: 
                        allow_leading=","?
                        sep=named
                        allow_trailing=","?;
@@ -42,10 +44,9 @@ RE      -> /{/{((?:\\.|[^\\\}])*)\}};
 COMMENT -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
 
 // Special
-.wrapRE -> /{\s*()\s*};
-.wrapTERM -> COMMENT ();  // TODO
+.RE     -> /{\s*()\s*};
+.TERM   -> COMMENT ();  // TODO: term wrapping
 ```
-[source](https://github.com/arr-ai/arrai/blob/9d0aece4a9dcce5a96d130a03ee8d2239a71ea7f/grammar/bootstrap/grammar.go#L34-L56)
 
 Of course, it might help to understand the constructs in order to be able to
 read this grammar to begin with.
@@ -82,7 +83,7 @@ Delimited comments cannot be nested.
 ### prod: `a -> b c`
 
 ```text
-prod    -> ident "->" term+ ";";
+prod    -> IDENT "->" term+ ";";
 ```
 
 A production defines a term that can be referred to by. Any production can be
@@ -91,20 +92,31 @@ used to parse some content.
 ### term
 
 ```text
-term    -> term:op="^"
+term    -> (term
+            ("[" grammar "]")? // TODO: scoped subgrammar
+           ):op="^"
          ^ term:op="|"
          ^ term+
-         ^ named quant*;
-named   -> (IDENT op="=")? atom;
+         ^ term:"&"  // TODO: join
+         ^ term ("~" term)  // TODO: difference
+         ^ named (op=/{[?*+]} | minmax | delim)* [
+             named  -> (REF op="=")? atom;
+             minmax -> "{" min=INT? "," max=INT? "}";
+             delim  -> op=/{<:|:>?}
+                       ("+" | minmax)?  // TODO: 
+                       allow_leading=","?
+                       sep=named
+                       allow_trailing=","?;
+           ];
 ```
 
 A term defines a set of patterns that describe the structure of some language.
 
 #### Precedence stack: `a ^ b`
 
-The above grammar depictes a `term` as a set of lines with a `^` separating some
-elements. The `^` operator denotes a precedence stack. Earlier elements have a
-lower precedence than later ones.
+The above grammar depicts a `term` roughly as a set of lines with a `^`
+separating some elements. The `^` operator denotes a precedence stack. Earlier
+elements have a lower precedence than later ones.
 
 In each part, any reference to the production's name is actually a reference to
 the next level down in the stack.
@@ -137,13 +149,23 @@ unary: -> "-"? unary
 
 And ultimately the conventional form is still available in ωBNF.
 
-#### Choice: `a | b`
+Additionally, each layer of a stack may have a subgrammar associated with it.
+This is a scoping construct. Only the parent layer and the subgrammar itself
+may refer to productions within the subgrammar. The subgrammar may refer to
+any production the parent can.
+
+Subgrammars may be arbitrarily nested.
+
+#### One-of: `a | b | c`
 
 Terms separated by `|` are alternatives. A matching against either side will
 result in  a successful parse. E.g.: `"A" | "B" | "C"` will parse any of the
 letters A, B or C.
 
-#### Sequence: `a b`
+While most operators will find the longest match, one-of tries each of its
+sub-terms in order of appearance and resolves to the _first_ successful match.
+
+#### Sequence: `a b c`
 
 Adjacent terms will match sequentially. For instance `"A" "B" "C"` will match
 ABC while `"A" ("B" | "C")` will match AB and AC.
