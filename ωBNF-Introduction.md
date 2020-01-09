@@ -26,9 +26,9 @@ term    -> (term
          ^ term ("~" term)  // TODO: difference
          ^ named (op=/{[?*+]} | minmax | delim)* [
              named  -> (REF op="=")? atom;
-             minmax -> "{" min=INT? "," max=INT? "}";
+             minmax -> "{" ((min=INT? "," max=INT?) ~ "," | exact=INT) "}";
              delim  -> op=/{<:|:>?}
-                       ("+" | minmax)?  // TODO: minmax delimitation
+                       ("{" (min=INT "," max=INT? | exact=INT) "}")?  // TODO: minmax delim
                        allow_leading=","?
                        sep=named
                        allow_trailing=","?;
@@ -45,7 +45,7 @@ COMMENT -> /{//.*$|(?s:/\*(?:[^*]|\*+[^*/])\*/)};
 
 // Special
 .RE     -> /{\s*()\s*};
-.TERM   -> COMMENT ();  // TODO: term wrapping
+.TERM   -> COMMENT ();  // TODO: term wrapping; comments anywhere
 ```
 
 Of course, it might help to understand the constructs in order to be able to
@@ -263,7 +263,12 @@ one.
           `1+2+3+4` and output them as binary groups: `(((1+2)+3)+4)`.
         - `a<:b` triggers left-to-right precedence. `/{\d}:>"**"` will match
           `x**y**z` and output `(x**(y**z))`.
-2. The following variants of `a:b` are also defined:
+2. The following variants of `a:b` support limitations on run-length:
+    - `a:{n}b` requires the sequence to have exactly _n_ occurrences of `a`.
+    - `a:{m,n}b` requires the sequence to have at least _m_ and at most _n_
+      occurrences of `a`. _m_ and _n_ must both be greater than zero. If
+2. The following variants of `a:b` are defined to allow leading and/or
+   trailing delimiters:
     - `a:,b` allows the sequence to start with `b`.
     - `a:b,` allows the sequence to end with `b`.
     - `a:,b,` allows the sequence to start and/or end with `b`.
