@@ -181,11 +181,14 @@ expression `aa? ~ aa` won't match `aa` and would thus fail if the longest
 `a` match was used to match `b`. But it does match, because the prefix `a`
 satisfies the definition. It matches `a` and doesn't match `b`.
 
-#### Named term: `foo=a`
+#### Named term: `foo=a` `\foo=a`
 
 A named term has no semantic significance. It used to label certain terms for
 easier reference in code that consumes parser output. The details of how named
 terms work are outside the scope of this document.
+
+A `\` in front of a name denotes a back-referencing target. Such names are
+available for back-references to refer to but won't appear in the output AST.
 
 ### Atoms
 
@@ -198,10 +201,14 @@ ref     -> IDENT ~ /{\.\w*};  // TODO (Currently, IDENT is used instead of REF.)
 
 An identifier such as `expr` represents a production name.
 
-#### Ref: `foo`
+#### Ref: `foo` `\foo`
 
 A ref refers to a production by name. It cannot start with `.`, since these names
 are reserved for pseudo-productions that cannot be referenced.
+
+A `\`-prefixed ref is a back-reference to a prior instance of the same name. It
+will only match the same pattern as the referenced name matched. E.g.:
+`delim=/{[!@]} ident+ \delim` will match `! a b !` and `@ a b @` but not `! a b @`.
 
 #### String: `"struct"`
 
