@@ -8,8 +8,8 @@ Grammars written in ωBNF are more compact than most other grammars and the ASTs
 produced by the implementation are shallower (fewer layers to wade through to get
 to the leaves) and semantically richer than those produced by other systems. This
 makes it remarkably easy to author ωBNF grammars and and to write code that
-consumes the ASTs. So much so, that in most instances it will be easier to work
-with the AST directly than to translate it into custom data structures.
+consumes the ASTs. In most cases, it will be easier to work with the AST directly
+than to translate it into custom data structures.
 
 This document describes the grammar syntax as implemented by the package in this
 repository, with the exception of some unimplemented elements, which are
