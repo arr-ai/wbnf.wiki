@@ -94,7 +94,7 @@ term    -> (term
          ^ term+
          ^ term:"&"  // TODO: join
          ^ term ("~" term)  // TODO: difference
-         ^ named (op=/{[?*+]} | minmax | delim)* [...]
+         ^ named (op=/{[?*+]} | minmax | delim)* [...];
 ```
 
 A term defines a set of patterns that describe the structure of some language.
