@@ -88,22 +88,13 @@ used to parse some content.
 
 ```text
 term    -> (term
-            ("[" grammar "]")? // TODO: scoped subgrammar
+            ("[" grammar "]")?  // TODO: scoped subgrammar
            ):op="^"
          ^ term:op="|"
          ^ term+
          ^ term:"&"  // TODO: join
          ^ term ("~" term)  // TODO: difference
-         ^ named (op=/{[?*+]} | minmax | delim)* [
-             named  -> (REF op="=")? atom;
-             minmax -> "{" ((min=INT? "," max=INT?) ~ "," | exact=INT) "}";
-             delim  -> op=/{<:|:>?}
-                       // TODO: minmax delim
-                       ("{" (min=INT "," max=INT? | exact=INT) "}")?
-                       allow_leading=","?
-                       sep=named
-                       allow_trailing=","?;
-           ];
+         ^ named (op=/{[?*+]} | minmax | delim)* [...]
 ```
 
 A term defines a set of patterns that describe the structure of some language.
@@ -183,6 +174,13 @@ satisfies the definition. It matches `a` and doesn't match `b`.
 
 #### Named term: `foo=a` `\foo=a`
 
+```
+             named  -> (name backref? | backref name?)? atom [
+                         name -> REF "=";
+                         backref -> `\` name;  // TODO: back-references
+                       ];
+```
+
 A named term has no semantic significance. It used to label certain terms for
 easier reference in code that consumes parser output. The details of how named
 terms work are outside the scope of this document.
@@ -193,8 +191,8 @@ available for back-references to refer to but won't appear in the output AST.
 ### Atoms
 
 ```text
-atom    -> IDENT | STR | RE | "(" term ")" | "(" ")";
-ref     -> IDENT ~ /{\.\w*};  // TODO (Currently, IDENT is used instead of REF.)
+atom    -> `\`? REF | STR | RE | "(" term ")" | "(" ")";
+ref     -> IDENT ~ /{\.\w*};  // TODO (Currently, IDENT is used in lieu of ref.)
 ```
 
 #### Identifier: `foo`, `.bar`
@@ -245,6 +243,12 @@ Optional quantifiers match zero or once instance of the associated term. E.g.:
 
 #### Repetition: `a*` `a+` `a{2, 4}`
 
+```
+         ^ named (op=/{[?*+]} | minmax | delim)* [
+             ⋮
+             minmax -> "{" ((min=INT? "," max=INT?) ~ "," | exact=INT) "}";
+```
+
 Repetition quantifiers match repeated sequences:
 
 2. `a*` matches zero or more repetitions of `a`. E.g., `"A"*` matches the empty
@@ -260,6 +264,17 @@ Repetition quantifiers match repeated sequences:
 All repeat quantifiers are greedy, consuming as much input as they can.
 
 #### Delimitation: `expr:","`
+
+```
+         ^ named (op=/{[?*+]} | minmax | delim)* [
+             ⋮
+             delim  -> op=/{<:|:>?}
+                       // TODO: minmax delim
+                       ("{" (min=INT "," max=INT? | exact=INT) "}")?
+                       allow_leading=","?
+                       sep=named
+                       allow_trailing=","?;
+```
 
 Delimitation quantifiers match repeated terms with a delimiter separating each
 one.
@@ -363,7 +378,7 @@ be replaced by (COMMENT term); likewise for every STR term.
 The following is a very simplified version of XML syntax expressed in ωBNF:
 
 ```text
-xml  -> "<" NAME attr* ">" xml* "</" NAME ">" | CDATA=/{[^<]*};
+xml  -> "<" NAME attr* ">" xml* "</" \NAME ">" | CDATA=/{[^<]*};
 attr -> NAME "=" value=/{"[^"]*"};
 NAME -> /{[A-Za-z_:][-A-Za-z0-9._:]}
 ```
