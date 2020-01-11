@@ -1,7 +1,7 @@
 # ωBNF: The ultimate grammar
 
 ωBNF is a new grammar syntax designed with a more complete set of operators than
-most BNF syntaxes. The intent is to provide operators for all binary operators
+most BNF syntaxes. The intent is to provide operators for all binary operations
 such that neither input term must be repeated.
 
 Grammars written in ωBNF are more compact than most other grammars and the ASTs
