@@ -22,8 +22,8 @@ denoted `// TODO: ...` in the grammar.
 ```text
 // Non-terminals
 file    -> grammar EOF;
-grammar -> prod+;
-prod    -> IDENT "->" term+ ";";
+grammar -> prod:";",;
+prod    -> IDENT "->" term+;
 term    -> (term
             ("[" grammar "]")? // TODO: scoped subgrammar
            ):op="^"
@@ -32,7 +32,10 @@ term    -> (term
          ^ term:"&"  // TODO: join
          ^ term ("~" term)  // TODO: difference
          ^ named (op=/{[?*+]} | minmax | delim)* [
-             named  -> (`\`? REF op="=")* atom;
+             named  -> (name backref? | backref name?)? atom [
+                         name -> REF "=";
+                         backref -> `\` name; // TODO: back-references
+                       ];
              minmax -> "{" ((min=INT? "," max=INT?) ~ "," | exact=INT) "}";
              delim  -> op=/{<:|:>?}
                        // TODO: minmax delim
