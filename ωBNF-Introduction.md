@@ -33,7 +33,7 @@ term    -> (term
          ^ term ("~" term)  // TODO: difference
          ^ named (op=/{[?*+]} | minmax | delim)* [
              named  -> (name backref? | backref name?)? atom [
-                         name -> REF "=";
+                         name -> ref "=";
                          backref -> `\` name;  // TODO: back-references
                        ];
              minmax -> "{" ((min=INT? "," max=INT?) ~ "," | exact=INT) "}";
@@ -44,8 +44,8 @@ term    -> (term
                        sep=named
                        allow_trailing=","?;
            ];
-atom    -> `\`? REF | STR | RE | "(" term ")" | "(" ")";
-ref     -> IDENT ~ /{\.\w*};  // TODO (Currently, IDENT is used in lieu of ref.)
+atom    -> `\`? ref | STR | RE | "(" term ")" | "(" ")";
+ref     -> IDENT ~ /{\.\w*};  // TODO: Currently, IDENT is used in lieu of ref.
 
 // Terminals
 IDENT   -> /{[A-Za-z_\.]\w*};
