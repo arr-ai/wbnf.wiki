@@ -48,7 +48,7 @@ atom    -> `\`? ref | STR | RE | "(" term ")" | "(" ")";
 ref     -> IDENT ~ /{\.\w*};  // TODO: Currently, IDENT is used in lieu of ref.
 
 // Terminals
-IDENT   -> /{[A-Za-z_\.]\w*};
+IDENT   -> /{@|[A-Za-z_\.]\w*};
 STR     -> /{"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*'|‵(?:‵‵|[^‵]*)‵};
 INT     -> /{\d+};
 RE      -> /{/{((?:\\.|[^\\\}])*)\}};
@@ -87,13 +87,13 @@ used to parse some content.
 ### term
 
 ```text
-term    -> (term
+term    -> (@
             ("[" grammar "]")?  // TODO: scoped subgrammar
            ):op="^"
-         ^ term:op="|"
-         ^ term+
-         ^ term:"&"  // TODO: join
-         ^ term ("~" term)  // TODO: difference
+         ^ @:op="|"
+         ^ @+
+         ^ @:"&"  // TODO: join
+         ^ @ ("~" @)  // TODO: difference
          ^ named (op=/{[?*+]} | minmax | delim)* [...];
 ```
 
@@ -105,19 +105,19 @@ The above grammar depicts a `term` roughly as a set of lines with a `^`
 separating some elements. The `^` operator denotes a precedence stack. Earlier
 elements have a lower precedence than later ones.
 
-In each part, any reference to the production's name is actually a reference to
+In each part, any reference to @ is actually a reference to
 the next level down in the stack.
 
-Precedence towers are in fact a shorthand for multiple mutually referential
+Precedence stacks are in fact a shorthand for multiple mutually referential
 productions. E.g.: the following forms are roughly equivalent:
 
 ```text
 // Conventional                | // Precedence stack
 expr -> add;                   |
-add  -> mul:"+";               | expr -> expr:"+"
-mul  -> neg:"*";               |       ^ expr:"*"
-neg  -> "-"? atom;             |       ^ "-"? expr
-atom -> /{\d+} | "(" expr ")"; |       ^ /{\d+} | "(" expr ")";
+add  -> mul:"+";               | expr -> @:"+"
+mul  -> neg:"*";               |       ^ @:"*"
+neg  -> "-"? atom;             |       ^ "-"? @
+atom -> /{\d+} | "(" expr ")"; |       ^ /{\d+} | "(" @ ")";
 ```
 
 The only material difference is that, in the conventional form, every term
@@ -128,22 +128,22 @@ multiplicative expressions. Also, in the event that you do need to refer into
 the stack, it's relatively straightforward to break it somewhere in the middle:
 
 ```text
-expr   -> expr:"+"
-        ^ expr:"*"
+expr   -> @:"+"
+        ^ @:"*"
 unary: -> "-"? unary
-        ^ \{\d+} | "(" expr ")";
+        ^ \{\d+} | "(" @ ")";
 ```
 
 And ultimately the conventional form is still available in ωBNF.
 
-#### Scoped subgrammar: `a -> b [ b -> c a; ];`
+#### Scoped sub-grammar: `a -> b [ b -> c a; ];`
 
-Additionally, each layer of a stack may have a subgrammar associated with it.
-This is a scoping construct. Only the parent layer and the subgrammar itself
-may refer to productions within the subgrammar. The subgrammar may refer to
+Additionally, each layer of a stack may have a sub-grammar associated with it.
+This is a scoping construct. Only the parent layer and the sub-grammar itself
+may refer to productions within the sub-grammar. The sub-grammar may refer to
 any production the parent can.
 
-Subgrammars may nest arbitrarily deeply.
+Sub-grammars may nest arbitrarily deeply.
 
 #### One-of: `a | b | c`
 
@@ -380,7 +380,7 @@ The following is a very simplified version of XML syntax expressed in ωBNF:
 ```text
 xml  -> "<" NAME attr* ">" xml* "</" \NAME ">" | CDATA=/{[^<]*};
 attr -> NAME "=" value=/{"[^"]*"};
-NAME -> /{[A-Za-z_:][-A-Za-z0-9._:]}
+NAME -> /{[A-Za-z_:][-A-Za-z0-9._:]*}
 ```
 
 [1]: https://github.com/google/re2/wiki/Syntax
