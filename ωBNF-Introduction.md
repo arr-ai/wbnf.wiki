@@ -378,7 +378,7 @@ be replaced by (COMMENT term); likewise for every STR term.
 The following is a very simplified version of XML syntax expressed in ωBNF:
 
 ```text
-xml  -> "<" NAME attr* ">" xml* "</" \NAME ">" | CDATA=/{[^<]*};
+xml  -> "<" NAME attr* ">" xml* "</" \NAME ">" | CDATA=/{[^<]+};
 attr -> NAME "=" value=/{"[^"]*"};
 NAME -> /{[A-Za-z_:][-A-Za-z0-9._:]*}
 ```
