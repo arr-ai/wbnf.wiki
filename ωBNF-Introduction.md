@@ -24,13 +24,13 @@ denoted `// TODO: ...` in the grammar.
 file    -> grammar EOF;
 grammar -> prod:";",;
 prod    -> IDENT "->" term+;
-term    -> (term
+term    -> (@
             ("[" grammar "]")?  // TODO: scoped subgrammar
            ):op="^"
-         ^ term:op="|"
-         ^ term+
-         ^ term:"&"  // TODO: join
-         ^ term ("~" term)  // TODO: difference
+         ^ @:op="|"
+         ^ @+
+         ^ @:"&"  // TODO: join
+         ^ @ ("~" @)  // TODO: difference
          ^ named (op=/{[?*+]} | minmax | delim)* [
              named  -> (name backref? | backref name?)? atom [
                          name -> ref "=";
