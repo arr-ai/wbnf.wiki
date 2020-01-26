@@ -26,12 +26,12 @@ grammar -> prod:";",;
 prod    -> IDENT "->" term+;
 term    -> (@
             ("[" grammar "]")?  // TODO: scoped subgrammar
-           ):op="^"
-         ^ @:op="|"
-         ^ @+
-         ^ @:"&"  // TODO: join
-         ^ @ ("~" @)  // TODO: difference
-         ^ named (op=/{[?*+]} | minmax | delim)* [
+           ):op=">"
+         > @:op="|"
+         > @+
+         > @:"&"  // TODO: join
+         > @ ("~" @)  // TODO: difference
+         > named (op=/{[?*+]} | minmax | delim)* [
              named  -> (name backref? | backref name?)? atom [
                          name -> ref "=";
                          backref -> `\` name;  // TODO: back-references
@@ -89,20 +89,20 @@ used to parse some content.
 ```text
 term    -> (@
             ("[" grammar "]")?  // TODO: scoped subgrammar
-           ):op="^"
-         ^ @:op="|"
-         ^ @+
-         ^ @:"&"  // TODO: join
-         ^ @ ("~" @)  // TODO: difference
-         ^ named (op=/{[?*+]} | minmax | delim)* [...];
+           ):op=">"
+         > @:op="|"
+         > @+
+         > @:"&"  // TODO: join
+         > @ ("~" @)  // TODO: difference
+         > named (op=/{[?*+]} | minmax | delim)* [...];
 ```
 
 A term defines a set of patterns that describe the structure of some language.
 
-#### Precedence stack: `a ^ b`
+#### Precedence stack: `prod -> a > b > c;`
 
-The above grammar depicts a `term` roughly as a set of lines with a `^`
-separating some elements. The `^` operator denotes a precedence stack. Earlier
+The above grammar depicts a `term` roughly as a set of lines with a `>`
+separating some elements. The `>` operator denotes a precedence stack. Earlier
 elements have a lower precedence than later ones.
 
 In each part, any reference to @ is actually a reference to
@@ -115,9 +115,9 @@ productions. E.g.: the following forms are roughly equivalent:
 // Conventional                | // Precedence stack
 expr -> add;                   |
 add  -> mul:"+";               | expr -> @:"+"
-mul  -> neg:"*";               |       ^ @:"*"
-neg  -> "-"? atom;             |       ^ "-"? @
-atom -> /{\d+} | "(" expr ")"; |       ^ /{\d+} | "(" @ ")";
+mul  -> neg:"*";               |       > @:"*"
+neg  -> "-"? atom;             |       > "-"? @
+atom -> /{\d+} | "(" expr ")"; |       > /{\d+} | "(" @ ")";
 ```
 
 The only material difference is that, in the conventional form, every term
@@ -129,12 +129,23 @@ the stack, it's relatively straightforward to break it somewhere in the middle:
 
 ```text
 expr   -> @:"+"
-        ^ @:"*"
-unary: -> "-"? unary
-        ^ \{\d+} | "(" @ ")";
+        > @:"*"
+unary: -> "-"? @
+        > \{\d+} | "(" @ ")";
+slice  -> expr[unary];
 ```
 
 And ultimately the conventional form is still available in ωBNF.
+
+In future, ωBNF might allow named stack levels:
+
+```text
+expr   -> @:"+"
+        > @:"*"
+unary=  > "-"? @
+        > \{\d+} | "(" @ ")";
+slice  -> expr[unary];
+```
 
 #### Scoped sub-grammar: `a -> b [ b -> c a; ];`
 
@@ -244,7 +255,7 @@ Optional quantifiers match zero or once instance of the associated term. E.g.:
 #### Repetition: `a*` `a+` `a{2, 4}`
 
 ```
-         ^ named (op=/{[?*+]} | minmax | delim)* [
+         > named (op=/{[?*+]} | minmax | delim)* [
              ⋮
              minmax -> "{" ((min=INT? "," max=INT?) ~ "," | exact=INT) "}";
 ```
@@ -266,7 +277,7 @@ All repeat quantifiers are greedy, consuming as much input as they can.
 #### Delimitation: `expr:","`
 
 ```
-         ^ named (op=/{[?*+]} | minmax | delim)* [
+         > named (op=/{[?*+]} | minmax | delim)* [
              ⋮
              delim  -> op=/{<:|:>?}
                        // TODO: minmax delim
