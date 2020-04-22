@@ -123,7 +123,7 @@ atom -> /{\d+} | "(" expr ")"; |       > /{\d+} | "(" @ ")";
 The only material difference is that, in the conventional form, every term
 belongs to a production and can therefore be parsed independently. This isn't an
 issue in practice, since you rarely want to parse from, say, `mul` down in the
-epxression grammar example. You can always start at `expr` and still recognise
+expression grammar example. You can always start at `expr` and still recognize
 multiplicative expressions. Also, in the event that you do need to refer into
 the stack, it's relatively straightforward to break it somewhere in the middle:
 
